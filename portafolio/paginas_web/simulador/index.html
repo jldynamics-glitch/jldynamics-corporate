@@ -60,6 +60,14 @@ body{
   color:var(--text-muted);text-decoration:none;font-size:.8rem;font-weight:600;transition:var(--transition);
 }
 .back-link:hover,.back-link:active{color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}
+.logout-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--tap);padding:0 16px;border-radius:999px;
+  background:#FFFFFF;border:1px solid var(--border-clinic);
+  color:var(--red-text);text-decoration:none;font-size:.8rem;font-weight:700;cursor:pointer;transition:var(--transition);
+  font-family:var(--font);
+}
+.logout-btn:hover,.logout-btn:active{color:#FFFFFF;border-color:var(--red);background:var(--red)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
 
 /* HERO */
 .hero{padding:40px 0 26px;text-align:center}
@@ -262,6 +270,8 @@ footer.sim-footer a:hover{color:var(--primary)}
   .result-stat b{font-size:1.12rem}
   .card{padding:18px}
   .brand-text small{display:none}
+  .back-link{padding:0 12px}
+  .topbar-actions{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
@@ -353,7 +363,10 @@ footer.sim-footer a:hover{color:var(--primary)}
             <small>Banco CACES 2023</small>
         </span>
     </a>
-    <a class="back-link" href="../../../index.html">&larr; JLDynamics</a>
+    <div class="topbar-actions">
+        <a class="back-link" href="../../../index.html">&larr; JLDynamics</a>
+        <button class="logout-btn" id="btnLogout" type="button">Cerrar sesi&oacute;n</button>
+    </div>
 </header>
 
 <main class="wrap">
@@ -945,6 +958,9 @@ footer.sim-footer a:hover{color:var(--primary)}
     function setAuthed() {
         try { window.sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
     }
+    function clearAuthed() {
+        try { window.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
     function safeStr(v) {
         return (typeof v === 'string') ? v.trim() : '';
     }
@@ -969,6 +985,20 @@ footer.sim-footer a:hover{color:var(--primary)}
     }
 
     if (form) { form.addEventListener('submit', onSubmit); }
+
+    /* Cerrar sesión: limpia el flag y vuelve al login */
+    var logoutBtn = document.getElementById('btnLogout');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+            clearAuthed();
+            clearError();
+            if (passEl) { passEl.value = ''; }
+            if (appRoot) { appRoot.setAttribute('hidden', ''); }
+            if (gate) { gate.style.display = ''; }
+            if (emailEl) { emailEl.focus(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 
     /* Sesión ya activa → entra directo */
     if (isAuthed()) {
