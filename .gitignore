@@ -28,3 +28,16 @@ npm-debug.log*
 .env
 .env.local
 .aider*
+
+# Scratch / archivos temporales de trabajo (no versionar)
+_inspect_json.py
+_tmp_*
+_probe*
+_apply_*.py
+_validate*.py
+_chk_*.js
+_new_*.js
+_new_*.css
+_enc*.py
+_final.py
+_struct*.py
