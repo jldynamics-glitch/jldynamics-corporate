@@ -167,6 +167,8 @@ Tamaño de objetivo de tap mínimo de 48px x 48px en botones interactivos y elem
   - Identidad visual independiente de la estética Cyber-Luxury (ver sección de producto 4).
   - **Login de acceso rápido añadido** (`#authGate` + `#appRoot[hidden]`): credenciales
     `anderson@gmail.com` / `enfermero2027`, sesión en `sessionStorage`, sin `innerHTML`.
+  - **Topbar:** translúcida clara; incluye botón **Cerrar sesión** (`#btnLogout`). El antiguo
+    enlace `← JLDynamics` (`a.back-link`) fue **retirado** de momento (ver T5).
   - JS del quiz preservado y validado (`node --check` OK); HTML bien formado.
 
 ### T3 — Actualización del `index.html` raíz
@@ -176,8 +178,84 @@ Tamaño de objetivo de tap mínimo de 48px x 48px en botones interactivos y elem
   `portafolio/paginas_web/simulador/index.html`. El segundo espacio disponible y el resto
   del archivo quedaron intactos.
 
+### T4 — Corrección: el simulador "no arrancaba" desde GitHub Pages
+- **Estado:** CORREGIDO.
+- **Síntoma (reportado por el usuario):** al abrir el simulador desde el enlace de GitHub
+  Pages, se entra al sistema (login OK), pero tras seleccionar los parámetros de evaluación
+  (tipo, cantidad, aleatorio, etc.) y pulsar "Iniciar Simulador", **la sesión no arranca**:
+  no aparece la pantalla de la primera pregunta.
+- **Causa raíz:** la hoja de estilos define `#quiz{display:none}` y `#results{display:none}`.
+  La función `showSection(name)` de `portafolio/paginas_web/simulador/index.html` usaba
+  `n.style.display = (s === name) ? '' : 'none'`. Poner `''` (cadena vacía) **no sobreescribe**
+  la regla CSS: elimina el estilo inline y la regla de la hoja de estilos (`display:none`)
+  vuelve a ganar, de modo que `#quiz` seguía oculto. La lógica del quiz y el banco de
+  preguntas estaban bien; el fallo era solo de visibilidad.
+- **Solución aplicada:** `showSection` ahora asigna explícitamente
+  `n.style.display = (s === name) ? 'block' : 'none'`, de modo que la sección activa siempre
+  se muestra y las demás se ocultan.
+- **Verificación:** la lógica `showSection`/`startSession`/`normalize` se validó en Node con
+  los 1200 ítems reales; `node --check` OK. Tras el arreglo, las secciones `config → quiz →
+  results` se alternan correctamente.
+
+### T5 — Ajuste de UI: eliminado el botón "← JLDynamics" del topbar
+- **Estado:** HECHO.
+- **Motivo:** en la presentación no se necesita; se quita de momento.
+- **Cambio:** en el `<header class="topbar">` se eliminó el enlace `a.back-link`
+  (`← JLDynamics`). El contenedor `.topbar-actions` conserva únicamente el botón
+  **Cerrar sesión** (`#btnLogout`). El resto del topbar (logo/marca que enlaza a la raíz) y la
+  lógica de login/logout quedan intactos.
+- **Nota:** la regla CSS `.back-link` se conserva en la hoja por si se reutiliza en el futuro.
+
+### T6 — Cierre de sesión (logout)
+- **Estado:** HECHO (añadido como parte del topbar).
+- Botón **Cerrar sesión** (`#btnLogout`): limpia `sessionStorage` (`enf_sim_auth`), oculta la
+  app (`#appRoot[hidden]`), vuelve a mostrar el login (`#authGate`) y enfoca el correo.
+  Función `clearAuthed()` protegida con `try/catch`. Sin `innerHTML`.
+
+## ⚠️ Incidencia de codificación (pendiente) — acentos corruptos en el banco
+- **Observación:** el texto extraído del PDF quedó con **mojibake** (caracteres mal decodificados):
+  tanto `preguntas.json` como `preguntas.js` contienen acentos corruptos, p. ej.
+  `"�u�l es correcta con relaci髇"` en lugar de `"¿Cuál es correcta con relación"`.
+  La causa es una **discrepancia de codificación** durante la extracción (el PDF/flujo se
+  decodificó como GBK/CP936 en vez de UTF-8/cp1252).
+- **Impacto:** es solo **cosmético** (la funcionalidad del simulador NO se ve afectada; los
+  enunciados y opciones se muestran, pero con acentos/·símbolos degradados). El arreglo del
+  "no arranca" (T4) es independiente de esto.
+- **Acción recomendada (fase futura):** re-extraer el PDF con la codificación correcta y
+  regenerar `preguntas.json` (UTF-8) y `preguntas.js` (`window.PREGUNTAS = [...]`).
+  Nota: el PDF puede no ser texto embebido estándar; habrá que confirmar la fuente real de
+  la corrupción antes de re-generar.
+
+## 🚧 Próximas mejoras de UI (solicitadas por el usuario — PENDIENTES)
+> El usuario quiere un acabado **profesional** con navegación por pestañas/menús
+> desplegables tanto arriba como abajo. Aún **no implementado**; queda documentado como
+> backlog para la siguiente iteración.
+
+### Barra superior (menú/pestañas)
+- **Dashboard**
+- **Simulador**
+- **Vista Docente**
+
+### Barra inferior (navegación tipo tab bar móvil)
+- **Inicio**
+- **Temario**
+- **Simulacro**
+- (y afines, p. ej. "Vista Docente" si aplica) — con acabado profesional, respetando el área
+  táctil mínima de 48px y la estética clínica del módulo.
+
+### Notas de diseño para T6/UI
+- Todo lo nuevo debe respetar la **identidad clínica** del Simulador ENF (NO heredar el neón
+  Cyber-Luxury), la **sanitización XSS** (`textContent`/`createElement`, sin `innerHTML`) y
+  los **objetivos táctiles de 48px**.
+- "Vista Docente" / "Temario" / "Dashboard" implican nuevas vistas dentro del mismo
+  `index.html` (secciones ocultas que se muestran con el mismo patrón de `showSection`).
+
 ## Notas / decisiones
 - El módulo Simulador ENF se mantiene con identidad visual clínica propia; no hereda la
   estética oscura/neón del resto del sitio.
 - El login actual es de presentación (cliente). La autenticación en servidor y la base de
   datos se abordarán en una fase futura.
+- El botón "← JLDynamics" del topbar fue retirado de momento (T5); puede reponerse cuando se
+  defina la navegación superior definitiva (Dashboard/Simulador/Vista Docente).
+- El módulo puede evolucionar a una app de una sola página con varias vistas (Dashboard,
+  Simulador, Vista Docente, Temario, Modal/Simulacro) usando `showSection` extendido.

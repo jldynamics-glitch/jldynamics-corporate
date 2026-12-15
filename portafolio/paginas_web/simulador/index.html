@@ -364,7 +364,6 @@ footer.sim-footer a:hover{color:var(--primary)}
         </span>
     </a>
     <div class="topbar-actions">
-        <a class="back-link" href="../../../index.html">&larr; JLDynamics</a>
         <button class="logout-btn" id="btnLogout" type="button">Cerrar sesi&oacute;n</button>
     </div>
 </header>
@@ -586,7 +585,7 @@ footer.sim-footer a:hover{color:var(--primary)}
     function showSection(name) {
         ['config', 'quiz', 'results'].forEach(function (s) {
             var n = $(s);
-            if (n) { n.style.display = (s === name) ? '' : 'none'; }
+            if (n) { n.style.display = (s === name) ? 'block' : 'none'; }
         });
     }
 
